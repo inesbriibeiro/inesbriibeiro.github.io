@@ -1,0 +1,4 @@
+# Raw exports from Canva, kept locally as provenance — not needed to serve the site
+_source/
+
+.DS_Store
