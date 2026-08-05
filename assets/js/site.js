@@ -169,8 +169,20 @@
     'cover-letter': 'Cover letter'
   };
 
+  /* Site root, derived from this script's own URL, so paths stay correct no
+     matter how deep the current URL is or what subpath the site is served from
+     (e.g. /portfolio/ on GitHub Pages). Relative paths must never be handed to
+     pushState + fetch together: after the first push the base has moved and
+     they compound (/work/daxuen/work/daxuen/). */
+  var ROOT = (function () {
+    var s = document.currentScript;
+    if (s && s.src) return s.src.replace(/assets\/js\/site\.js.*$/, '');
+    return new URL('./', location.href).href;
+  })();
+
   function pathFor(slug) {
-    return (slug === 'resume' || slug === 'cover-letter') ? './' + slug + '/' : './work/' + slug + '/';
+    var rel = (slug === 'resume' || slug === 'cover-letter') ? slug + '/' : 'work/' + slug + '/';
+    return new URL(rel, ROOT).pathname;
   }
 
   function openDoc(slug, push) {
@@ -182,7 +194,7 @@
     browser.classList.add('is-viewing');
     document.documentElement.classList.add('viewing');
     vCrumb.textContent = TITLES[slug];
-    if (pill) pill.innerHTML = 'ines-ribeiro<b>' + pathFor(slug).replace('./', '/portfolio/') + '</b>';
+    if (pill) pill.innerHTML = 'ines-ribeiro<b>/portfolio/' + (slug === 'resume' || slug === 'cover-letter' ? slug : 'work/' + slug) + '</b>';
     tabs.forEach(function (t) { t.setAttribute('aria-current', 'false'); });
     window.scrollTo({ top: browser.offsetTop, behavior: 'auto' });
 
@@ -196,11 +208,13 @@
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var main = doc.querySelector('main.doc') || doc.querySelector('main');
         if (!main) throw new Error('no content');
+        // the document was written for a page two levels deep; re-base its
+        // relative URLs onto the site root so they resolve from here
         main.querySelectorAll('[href],[src]').forEach(function (el) {
           ['href', 'src'].forEach(function (a) {
             var v = el.getAttribute(a);
-            if (v && v.indexOf('../../') === 0) el.setAttribute(a, './' + v.slice(6));
-            else if (v && v.indexOf('../') === 0) el.setAttribute(a, './' + v.slice(3));
+            if (!v || /^(https?:|mailto:|tel:|data:|#|\/)/.test(v)) return;
+            el.setAttribute(a, new URL(v, new URL(pathFor(slug), location.origin)).pathname);
           });
         });
         cache[slug] = main.innerHTML;
@@ -227,7 +241,7 @@
     browser.classList.remove('is-viewing');
     document.documentElement.classList.remove('viewing');
     viewer.hidden = true;
-    if (push) history.pushState({}, '', './');
+    if (push) history.pushState({}, '', new URL('./', ROOT).pathname);
     var back = document.querySelector('[data-doc="' + slug + '"]');
     if (back) {
       var pane = back.closest('.pane');
