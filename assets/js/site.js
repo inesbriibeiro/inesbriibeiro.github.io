@@ -435,15 +435,24 @@
             el.setAttribute(a, new URL(v, docBase).pathname);
           });
         });
-        cache[slug] = main.innerHTML;
+        cache[slug] = {
+          html: main.innerHTML,
+          cls: main.className,                       // doc / doc--deck / doc--post
+          theme: main.getAttribute('data-theme') || ''
+        };
         if (openSlug === slug) paint(cache[slug]);
       })
       .catch(function () { window.location.href = pathFor(slug); });
     return true;
   }
 
-  function paint(html) {
-    vBody.innerHTML = html;
+  function paint(doc) {
+    // carry the document's own palette into the viewer, so opening a case
+    // study in place looks the same as opening its standalone page
+    vBody.className = 'viewer__body ' + (doc.cls || '');
+    if (doc.theme) { vBody.setAttribute('data-theme', doc.theme); viewer.setAttribute('data-theme', doc.theme); }
+    else { vBody.removeAttribute('data-theme'); viewer.removeAttribute('data-theme'); }
+    vBody.innerHTML = doc.html;
     $$('.reveal', vBody).forEach(function (el) { el.classList.add('in'); });
     wireCarousels(vBody);
     wireDecks(vBody);
@@ -465,6 +474,9 @@
     document.documentElement.classList.remove('viewing');
     viewer.hidden = true;
     vBody.innerHTML = '';
+    vBody.className = 'viewer__body';
+    vBody.removeAttribute('data-theme');
+    viewer.removeAttribute('data-theme');
     if (push) history.pushState({}, '', new URL('./', ROOT).pathname);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     // restore the previous scroll position; fall back to the section that held

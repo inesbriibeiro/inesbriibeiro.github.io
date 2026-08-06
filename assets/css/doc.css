@@ -40,6 +40,12 @@
   font-size:.92rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .viewer__body{flex:1 1 auto}
+/* the themed document fills the viewer, and the bar above it follows suit */
+.viewer[data-theme]{background:var(--bg)}
+.viewer[data-theme="daxuen"]{--bg:#0B0B0B}
+.viewer[data-theme="claus-porto"]{--bg:#8E9773}
+.viewer[data-theme="qalima"]{--bg:#EDF1E5}
+.viewer[data-theme="el-shai"]{--bg:#FBF7F2}
 .viewer__loading{
   padding:6rem var(--gutter);text-align:center;color:var(--slate);
   font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;
