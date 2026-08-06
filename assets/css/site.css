@@ -500,14 +500,16 @@ ul{padding:0;list-style:none}
 }
 
 @media (max-width:719px){
-  .plate{aspect-ratio:auto}
-  .plate__setting{position:static;width:min(320px,82%);height:auto;margin-inline:auto}
-  .tools{
-    position:static;translate:none;width:auto;
-    margin-top:2rem;gap:1.5rem;
-  }
-  .tools li{width:calc(33.333% - 1rem)}
-  .tools img,.tools svg{max-height:2.2rem}
+  /* The plate keeps its shape on a phone.
+     This used to hand the section back to normal flow — but the items stayed
+     absolutely positioned, so they anchored to the whole plate box instead of
+     the small centred circle and scattered off the rim. They stay on the dish
+     now; the circle just opens up so six logos are still readable at 375px.
+     37% keeps every logo clear of the rim through the whole sway cycle. The
+     dish sits right of the artwork's centre, so the safe radius is the shortest
+     one from the middle: 24.6% of the width, 32.8% of the height. */
+  .tools{width:37%}
+  .tools li{height:clamp(1.5rem,7.5vw,2.3rem)}
 }
 
 /* ==========================================================================

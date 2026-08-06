@@ -223,6 +223,54 @@
 /* a slide holding video should not be swallowed by the click-to-advance area */
 .deck__slide video{cursor:default}
 
+/* ---------- the reel wall ----------
+   One slide, three vertical films. The exported page is the backdrop and each
+   film is dropped back into its own frame, so the tiles sit on the printed
+   grid exactly where they sit in the deck. Percentages are measured off the
+   1920x1080 export, and the stage is locked to 16/9, so they always line up.
+   Each placement rule carries two classes on purpose: it has to outrank the
+   `.deck__slide video` sizing above, which would otherwise stretch every film
+   across the whole slide. */
+.deck__slide--reels .reels__bg{position:absolute;inset:0}
+.deck__slide--reels video{
+  position:absolute;
+  object-fit:cover;                       /* match the crop in her layout */
+  background:#0d0d0d;
+}
+.deck__slide--reels .reels__v--1{left:9.010%; top:18.796%; width:22.604%; height:66.481%}
+.deck__slide--reels .reels__v--2{left:35.885%;top:18.796%; width:29.844%; height:66.481%}
+.deck__slide--reels .reels__v--3{left:70.000%;top:18.796%; width:21.146%; height:66.481%}
+
+/* A round play badge over each film, the way the page reads in the deck.
+   Scripted in, so the plain page still ships a video with native controls.
+   At three-across the browser's own control bar covers a third of the tile. */
+.deck__slide--reels .reels__play{
+  position:absolute;z-index:2;
+  display:grid;place-items:center;
+  background:transparent;border:0;padding:0;
+  cursor:pointer;
+}
+.reels__play::before{
+  content:"";
+  width:clamp(1.9rem,4.4vw,3.1rem);aspect-ratio:1;border-radius:50%;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 4px 18px -6px rgba(0,0,0,.7);
+  transition:transform .2s var(--ease),background .2s var(--ease);
+}
+.reels__play::after{
+  content:"";position:absolute;
+  border-style:solid;border-width:.44em 0 .44em .74em;
+  border-color:transparent transparent transparent #14180f;
+  font-size:clamp(1.9rem,4.4vw,3.1rem);
+  translate:12% 0;                        /* optical centre of a triangle */
+}
+.reels__play:hover::before,
+.reels__play:focus-visible::before{transform:scale(1.09);background:#fff}
+@media (prefers-reduced-motion:reduce){
+  .reels__play::before{transition:none}
+  .reels__play:hover::before{transform:none}
+}
+
 .deck__nav{
   flex:none;
   width:clamp(2.2rem,4vw,2.9rem);height:clamp(2.2rem,4vw,2.9rem);
@@ -244,6 +292,9 @@
   line-height:1.5;color:var(--fg,var(--ink));
   min-height:2.6em;
 }
+/* a case study captions one slide, not sixteen — so the slot takes no room
+   on the slides that have nothing to say */
+.deck__caption:empty{min-height:0;margin-top:0}
 /* an Instagram post is portrait, so the stage follows it */
 .deck--post .deck__slides{
   aspect-ratio:4/5;
@@ -307,6 +358,15 @@
   .deck__nav--prev{left:.5rem}
   .deck__nav--next{right:.5rem}
   .deck__hint{display:none}
+
+  /* These uppercase, letterspaced labels sit at .74rem, which reads as about
+     11.8px on a phone — small enough to strain, and one of them is the deck's
+     download button. Give them back a little size where there is room for it. */
+  .viewer__back,
+  .doc--deck .doc__role,
+  .doc--deck .btn{font-size:.85rem}
+  .doc__kicker{font-size:.8rem}
+  .doc--deck .btn{padding:.62rem 1.2rem}
 }
 
 /* ---------- Gallery of original slides ---------- */

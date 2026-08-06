@@ -88,6 +88,19 @@ DECKS = {
         video_after={11: ("../../assets/video/qalima-slide-11.mp4",
                           "../../assets/img/work/qalima/slide-11.webp",
                           "The bowling-alley film from that slide, playing in full.")},
+        # The reel wall. Canva holds this page as three embedded films; here the
+        # exported page is the backdrop and each film sits back in its own frame,
+        # so the tiles land on the printed grid exactly where she placed them.
+        reels_after={11: dict(
+            caption="Reel content created for Qalima.",
+            alt="Three reels made for Qalima, laid out on grid paper",
+            bg="../../assets/img/work/qalima/slide-reels.webp",
+            films=[
+                ("qalima-reel-1", "Reel made for Qalima — the course, week by week."),
+                ("qalima-reel-2", "Reel made for Qalima — an Arabic-to-Portuguese pronunciation hack."),
+                ("qalima-reel-3", "Reel made for Qalima — a football clip turned into a Portuguese lesson."),
+            ],
+        )},
         slides=[
             "Title — Qalima, building a brand and a customer base from zero",
             "The Challenge",
@@ -159,6 +172,7 @@ PAGE = """<!doctype html>
         </button>
       </div>
 
+{caption_html}
       <div class="deck__bar">
         <p class="deck__count" data-deck-count aria-live="polite">1 / {n}</p>
         <ol class="deck__dots" data-deck-dots>
@@ -186,6 +200,8 @@ PAGE = """<!doctype html>
 def build(slug, d):
     n = d["n"]
     video_after = d.get("video_after", {})
+    reels_after = d.get("reels_after", {})
+    captioned = bool(reels_after)
     slides = []
     pos = 0
     for i in range(1, n + 1):
@@ -210,6 +226,26 @@ def build(slug, d):
                 f'                   aria-label="{html.escape(valt)}"></video>\n'
                 f'          </li>\n'
             )
+        if i in reels_after:
+            r = reels_after[i]
+            pos += 1
+            films = ""
+            for k, (name, valt) in enumerate(r["films"], 1):
+                films += (
+                    f'            <video class="reels__v reels__v--{k}" data-reel\n'
+                    f'                   src="../../assets/video/{name}.mp4"\n'
+                    f'                   poster="../../assets/img/work/{slug}/reel-{k}-poster.webp"\n'
+                    f'                   controls playsinline preload="none"\n'
+                    f'                   aria-label="{html.escape(valt)}"></video>\n'
+                )
+            slides.append(
+                f'          <li class="deck__slide deck__slide--reels" data-i="{pos}"\n'
+                f'              data-caption="{html.escape(r["caption"])}">\n'
+                f'            <img class="reels__bg" src="{r["bg"]}" width="1600" height="900"\n'
+                f'                 alt="Slide {pos} — {html.escape(r["alt"])}" loading="lazy">\n'
+                f'{films}'
+                f'          </li>\n'
+            )
     n = pos
     dots = "".join(
         f'          <li><button type="button" data-deck-dot="{i}" '
@@ -230,10 +266,13 @@ def build(slug, d):
         nav += '      <a href="../../">All work →</a>\n'
 
     sub_html = f'      <p class="doc__sub">{d["sub"]}</p>\n' if d["sub"] else ""
+    # only decks that caption a slide get the slot; it collapses while empty
+    caption_html = ('\n      <p class="deck__caption" data-deck-caption aria-live="polite"></p>'
+                    if captioned else "")
 
     out = PAGE.format(
         slug=slug, n=n, slides_html="".join(slides), dots_html=dots, nav_html=nav,
-        sub_html=sub_html, **{k: d[k] for k in
+        sub_html=sub_html, caption_html=caption_html, **{k: d[k] for k in
                               ("doc_title", "meta_desc", "og_title", "og_desc", "theme_color",
                                "crumb", "kicker", "title", "role", "pdf", "theme")}
     )

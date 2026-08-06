@@ -286,8 +286,10 @@
       function show(n) {
         n = Math.max(0, Math.min(slides.length - 1, n));
         if (n === i) return;
-        var v = slides[i] && slides[i].querySelector('video');
-        if (v && !v.paused) v.pause();
+        // a slide can hold more than one film — silence all of them on the way out
+        if (slides[i]) $$('video', slides[i]).forEach(function (v) {
+          if (!v.paused) v.pause();
+        });
         slides[i].classList.remove('is-current');
         i = n;
         slides[i].classList.add('is-current');
@@ -332,6 +334,52 @@
           if (p && p.then) p.then(function () { deck.focus(); }, function () {});
         }
       });
+
+      /* The reel wall: three films on one slide.
+         Three across means each tile is narrow, and a browser's control bar
+         would sit across the bottom third of every one of them. So the bar is
+         taken off until the film is actually running and a round play badge —
+         the way the page reads in her deck — stands in for it. The markup
+         still carries `controls`, so with scripting off it degrades to a
+         plain, working video. */
+      var reels = $$('[data-reel]', deck);
+      if (reels.length) {
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        reels.forEach(function (v) {
+          v.controls = false;
+
+          var badge = document.createElement('button');
+          badge.type = 'button';
+          badge.className = 'reels__play ' + (v.className.match(/reels__v--\d+/) || [''])[0];
+          badge.setAttribute('aria-label', 'Play — ' + (v.getAttribute('aria-label') || 'reel'));
+          v.parentNode.insertBefore(badge, v.nextSibling);
+
+          function start() {
+            v.controls = true;
+            badge.hidden = true;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () { badge.hidden = false; v.controls = false; });
+            // on a phone the tile is thumbnail-sized, so send it full screen
+            if (!coarse) return;
+            var big = function () {
+              if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); return; } catch (e) {} }
+              if (v.requestFullscreen) { var q = v.requestFullscreen(); if (q && q.catch) q.catch(function () {}); }
+            };
+            if (v.readyState >= 1) big();
+            else v.addEventListener('loadedmetadata', big, { once: true });
+          }
+          badge.addEventListener('click', function (e) { e.stopPropagation(); start(); });
+
+          // one voice at a time
+          v.addEventListener('play', function () {
+            reels.forEach(function (o) { if (o !== v && !o.paused) o.pause(); });
+          });
+          // back to a clean tile once it has run its course
+          v.addEventListener('ended', function () {
+            v.controls = false; badge.hidden = false; v.load();
+          });
+        });
+      }
 
       if (prev) prev.disabled = true;
       if (slides.length < 2 && next) next.disabled = true;
@@ -457,12 +505,16 @@
     wireCarousels(vBody);
     wireDecks(vBody);
     // scroll only once the document is actually in the layout; images inside
-    // it keep arriving, so settle the position a couple of times
+    // it keep arriving, so settle the position a couple of times.
+    // Each one checks the document is still open first: closing before it has
+    // settled used to let a stale call fire a frame after closeDoc had put the
+    // reader back, snapping them to the top of the window instead.
+    var settle = function () { if (openSlug) toTop(); };
     requestAnimationFrame(function () {
-      toTop();
-      requestAnimationFrame(toTop);
+      settle();
+      requestAnimationFrame(settle);
     });
-    setTimeout(toTop, 120);
+    setTimeout(settle, 120);
     if (vBack) vBack.focus({ preventScroll: true });
   }
 
