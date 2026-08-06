@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Pin the base URL to this page's folder. Opening a case study rewrites the
+   address bar, and without this every relative link on the page (résumé PDF,
+   images, "read it here") would then resolve under /work/<slug>/ and 404. */
+(function(){var b=document.createElement('base');b.href=new URL('.',location.href).href;
+ document.head.appendChild(b);})();
+</script>
 <title>Inês Ribeiro — Marketing &amp; Social Media Portfolio</title>
 <meta name="description" content="AI-native content and social media marketer, and founder of an online school built and grown from zero. Brand and content that connect across cultures and languages. Case studies for DAXUEN, Claus Porto and Qalima.">
 <meta name="author" content="Inês Ribeiro">
@@ -66,6 +73,7 @@
         <a class="tab" href="#content-lab"    data-tab="content-lab">content lab<span class="tab__x" aria-hidden="true">×</span></a>
         <a class="tab" href="#cross-cultural" data-tab="cross-cultural">cross cultural<span class="tab__x" aria-hidden="true">×</span></a>
         <a class="tab" href="#skills"         data-tab="skills">skills<span class="tab__x" aria-hidden="true">×</span></a>
+        <a class="tab" href="#im-a-match"     data-tab="im-a-match">i'm a match<span class="tab__x" aria-hidden="true">×</span></a>
         <a class="tab" href="#contact"        data-tab="contact">contact<span class="tab__x" aria-hidden="true">×</span></a>
       </nav>
     </div>
@@ -96,7 +104,11 @@
       <div class="bag">
         <h3 class="display h-md bag__title reveal">WHAT’S OPEN IN MY TABS?</h3>
         <div class="scene reveal" data-d="1">
-          <img class="scene__hero" src="./assets/img/bag-purse.webp" width="399" height="437" alt="A brown leather Miu Miu shoulder bag." loading="lazy">
+          <button class="bag__open" type="button" id="bagOpen" aria-expanded="false" aria-controls="bagItems">
+            <img class="scene__hero" src="./assets/img/bag-purse.webp" width="399" height="437" alt="A brown leather Miu Miu shoulder bag." loading="lazy">
+            <span class="bag__hint" id="bagHint">Open the bag</span>
+          </button>
+          <div class="bag__items" id="bagItems">
           <img class="scene__label" src="./assets/img/label-whats-in-my-bag.webp" width="796" height="153" alt="What's in my bag?" loading="lazy">
 
           <figure class="item item--passport">
@@ -123,6 +135,7 @@
             <figcaption>copywriting</figcaption>
             <img src="./assets/img/bag-highlighter.webp" width="609" height="146" alt="A Stabilo Boss highlighter pen." loading="lazy">
           </figure>
+          </div>
         </div>
       </div>
     </div>
@@ -192,7 +205,9 @@
         <h2 class="display h-lg reveal" id="cc-h">STRATEGY THAT TRAVELS.</h2>
         <p class="lede reveal" data-d="1" style="margin-top:1.5rem">I build brand and content strategy for markets that don't follow the same cultural playbook. I've worked across Portugal and Cairo, learning how to use local cultural texture without limiting a brand's global positioning. The best strategy doesn't erase where a brand comes from. It makes that origin an asset.</p>
         <p class="travels__quote reveal" data-d="2">Cultural fluency is not a soft skill.<br>It's a strategic advantage.</p>
-        <img class="plane reveal" data-d="3" src="./assets/img/plane.svg" width="212" height="106" alt="" loading="lazy">
+        <div class="plane-strip reveal" data-d="3">
+          <img class="plane" src="./assets/img/plane.svg" width="212" height="106" alt="" loading="lazy">
+        </div>
       </div>
     </div>
   </section>
@@ -202,8 +217,7 @@
     <div class="wrap">
       <h2 class="display h-md reveal" id="sk-h" style="text-align:center;margin-bottom:2rem">WHAT’S ON MY PLATE</h2>
       <div class="plate reveal" data-d="1">
-        <img class="plate__setting" src="./assets/img/place-setting.webp" width="1400" height="915" alt="" loading="lazy">
-        <img class="plate__disc" src="./assets/img/plate.webp" width="1000" height="999" alt="" loading="lazy">
+        <img class="plate__setting" src="./assets/img/place-setting-v2.webp" width="1400" height="1050" alt="" loading="lazy">
         <ul class="tools">
           <li><img src="./assets/img/logo-notion.webp" width="600" height="600" alt="Notion" loading="lazy"></li>
           <li><img src="./assets/img/logo-ga4.webp" width="638" height="592" alt="Google Analytics Certified" loading="lazy"></li>
@@ -217,25 +231,29 @@
   </section>
 
   <!-- ---------- contact / documents ---------- -->
-  <section class="pane" id="contact" aria-labelledby="ct-h">
+  <section class="pane" id="im-a-match" aria-labelledby="ct-h">
     <div class="wrap">
       <h2 class="display h-md reveal" id="ct-h" style="margin-bottom:2.5rem">LET’S SEE IF I’M A MATCH FOR YOUR TEAM...</h2>
       <div class="cards">
         <a class="card card--cover reveal" data-d="1" href="./cover-letter/" data-doc="cover-letter">
-          <img class="card__box" src="./assets/img/matchbox-a.webp" width="272" height="174" alt="" loading="lazy">
-          <span class="card__body card__body--ace">
-            <span class="card__label">Cover<br>Letter</span>
+          <img class="card__box" src="./assets/img/matchbox-top-a.webp" width="265" height="109" alt="" loading="lazy">
+          <span class="card__body">
+            <span class="card__label card__label--split">
+              <span>Cover</span>
+              <span class="card__heart" aria-hidden="true">&#9829;</span>
+              <span>Letter</span>
+            </span>
           </span>
         </a>
         <a class="card card--resume reveal" data-d="2" href="./resume/" data-doc="resume">
-          <img class="card__box" src="./assets/img/matchbox-b.webp" width="272" height="174" alt="" loading="lazy">
+          <img class="card__box" src="./assets/img/matchbox-top-b.webp" width="265" height="109" alt="" loading="lazy">
           <span class="card__body">
             <img class="card__art" src="./assets/img/matchbox-chili.webp" width="505" height="784" alt="" loading="lazy">
             <span class="card__label">My<br>resume</span>
           </span>
         </a>
         <a class="card card--linkedin reveal" data-d="3" href="https://www.linkedin.com/in/inesriibeiro/" target="_blank" rel="noopener">
-          <img class="card__box" src="./assets/img/matchbox-a.webp" width="272" height="174" alt="" loading="lazy">
+          <img class="card__box" src="./assets/img/matchbox-top-a.webp" width="265" height="109" alt="" loading="lazy">
           <span class="card__body">
             <img class="card__art" src="./assets/img/card-cat.webp" width="421" height="355" alt="" loading="lazy">
             <span class="card__label">LinkedIn</span>
@@ -248,7 +266,7 @@
 </div><!-- /.browser -->
 
 <!-- ===================== Closing ===================== -->
-<section class="outro" id="chat" aria-labelledby="chat-h">
+<section class="outro" id="contact" aria-labelledby="chat-h">
   <div class="wrap">
     <div class="outro__grid">
       <div>
@@ -263,6 +281,8 @@
           <p class="contact-row reveal" data-d="2">
             <span class="k">Phone</span>
             <a href="tel:+201010044747">+20 10 100 447 47</a>
+            <span aria-hidden="true">·</span>
+            <a href="tel:+351910220468">+351 910 220 468</a>
           </p>
           <p class="contact-row reveal" data-d="3">
             <span class="k">LinkedIn</span>

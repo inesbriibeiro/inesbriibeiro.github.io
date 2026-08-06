@@ -166,6 +166,143 @@
 }
 .slide figcaption{margin-top:.5rem;font-size:.78rem;color:var(--slate)}
 
+/* ==========================================================================
+   Deck — the case studies as a click-through presentation
+   ========================================================================== */
+/* on a deck page the presentation is the content, so the header stays compact */
+.doc--deck .doc__head{
+  padding:clamp(1.5rem,4vh,2.5rem) 0 clamp(1rem,2.5vh,1.5rem);
+  margin-bottom:0;
+}
+.doc--deck .doc__title{font-size:clamp(1.7rem,1rem + 3vw,2.9rem)}
+.doc--deck .doc__sub{margin-top:.6rem;font-size:clamp(.95rem,.9rem + .25vw,1.08rem)}
+.doc--deck .doc__role{margin-top:.7rem;font-size:.74rem}
+.doc--deck .doc__head .btn-row{margin-top:1.1rem}
+.doc--deck .btn{padding:.55rem 1.1rem;font-size:.74rem}
+
+.deck{margin:clamp(1rem,2.5vh,1.75rem) 0 0}
+.deck__stage{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(.4rem,1.4vw,1rem);
+}
+.deck__slides{
+  position:relative;
+  aspect-ratio:16/9;
+  /* keep the slide, its controls and the page heading on screen together.
+     An explicit width, not max-width + auto margins: auto margins cancel a
+     grid item's stretch and it collapses to its (absolutely positioned,
+     therefore zero) content. */
+  width:min(100%, calc(58vh * 16 / 9));
+  justify-self:center;
+  margin:0;padding:0;list-style:none;
+  border:1px solid var(--rule,rgba(0,0,0,.14));
+  border-radius:10px;
+  overflow:hidden;
+  background:#0d0d0d;
+  box-shadow:0 24px 50px -34px rgba(0,0,0,.85);
+  cursor:pointer;
+  user-select:none;
+}
+.deck__slide{
+  position:absolute;inset:0;
+  opacity:0;visibility:hidden;
+  transition:opacity .3s var(--ease);
+}
+.deck__slide.is-current{opacity:1;visibility:visible}
+.deck__slide img,.deck__slide video{
+  width:100%;height:100%;object-fit:contain;display:block;background:#0d0d0d;
+}
+/* a slide holding video should not be swallowed by the click-to-advance area */
+.deck__slide video{cursor:default}
+
+.deck__nav{
+  flex:none;
+  width:clamp(2.2rem,4vw,2.9rem);height:clamp(2.2rem,4vw,2.9rem);
+  border-radius:50%;
+  display:grid;place-items:center;
+  border:1.5px solid var(--accent,var(--red));
+  color:var(--accent,var(--red));
+  background:var(--card,rgba(255,255,255,.5));
+  transition:background .2s var(--ease),color .2s var(--ease),opacity .2s;
+}
+.deck__nav svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.deck__nav:hover:not(:disabled){background:var(--accent,var(--red));color:var(--bg,#fff)}
+.deck__nav:disabled{opacity:.25;cursor:default}
+
+/* one line of context per slide — not a transcript of the post */
+.deck__caption{
+  margin:1rem auto 0;max-width:52ch;text-align:center;
+  font-size:clamp(.92rem,.88rem + .25vw,1.05rem);
+  line-height:1.5;color:var(--fg,var(--ink));
+  min-height:2.6em;
+}
+/* an Instagram post is portrait, so the stage follows it */
+.deck--post .deck__slides{
+  aspect-ratio:4/5;
+  width:min(100%, calc(62vh * 4 / 5));
+  background:#fff;
+}
+.deck--post .deck__slide img{object-fit:contain;background:#fff}
+
+.deck__bar{
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  justify-content:center;
+  margin-top:1rem;
+}
+.deck__count{
+  font-family:var(--display);font-size:.8rem;letter-spacing:.14em;
+  color:var(--muted,var(--slate));min-width:4.5rem;
+}
+.deck__dots{
+  display:flex;gap:.34rem;flex-wrap:wrap;justify-content:center;
+  margin:0;padding:0;list-style:none;flex:0 1 auto;
+}
+.deck__dots button{
+  display:block;width:.52rem;height:.52rem;border-radius:50%;padding:0;
+  background:var(--rule,rgba(0,0,0,.2));
+  transition:background .2s,transform .2s;
+}
+.deck__dots button:hover{background:var(--muted,var(--slate))}
+.deck__dots button[aria-current="true"]{background:var(--accent,var(--red));transform:scale(1.4)}
+.deck__expand{
+  display:inline-flex;align-items:center;gap:.45rem;
+  font-family:var(--display);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent,var(--red));
+  border:1.5px solid currentColor;border-radius:999px;padding:.35rem .85rem;
+  transition:background .2s var(--ease),color .2s var(--ease);
+}
+.deck__expand:hover{background:var(--accent,var(--red));color:var(--bg,#fff)}
+.deck__expand svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.deck__hint{
+  margin-top:.7rem;text-align:center;
+  font-size:.78rem;color:var(--muted,var(--slate));
+}
+
+/* full screen */
+.deck:fullscreen,
+.deck:-webkit-full-screen{
+  background:#0d0d0d;padding:2vh 2vw;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.deck:fullscreen .deck__slides{border-radius:0;border:0;max-height:88vh}
+.deck:fullscreen .deck__hint{display:none}
+.deck:fullscreen .deck__count,
+.deck:fullscreen .deck__dots button{color:#fff}
+
+@media (max-width:640px){
+  .deck__stage{grid-template-columns:minmax(0,1fr)}
+  .deck__nav{
+    position:absolute;top:50%;translate:0 -50%;z-index:3;
+    background:rgba(255,255,255,.9);border-color:transparent;color:#111;
+  }
+  .deck__stage{position:relative}
+  .deck__nav--prev{left:.5rem}
+  .deck__nav--next{right:.5rem}
+  .deck__hint{display:none}
+}
+
 /* ---------- Gallery of original slides ---------- */
 .gallery{margin-top:clamp(2rem,5vh,3.5rem);border-top:1px solid var(--win-line);padding-top:1.5rem}
 .gallery > summary{
@@ -234,7 +371,9 @@
 .cv__where{font-style:italic;color:var(--ink-soft);font-size:.94rem;margin:.1rem 0 .5rem}
 .cv__cols{display:grid;gap:.2rem 2rem;grid-template-columns:minmax(0,1fr)}
 @media (min-width:640px){.cv__cols{grid-template-columns:1fr 1fr}}
-.cv ul{display:grid;gap:.35rem}
+/* align-content:start — otherwise a short column stretches its rows to match
+   the tall one and the bullets drift apart */
+.cv ul{display:grid;gap:.35rem;align-content:start}
 .cv ul li{position:relative;padding-left:1.1rem;line-height:1.5;font-size:.96rem}
 .cv ul li::before{content:"";position:absolute;left:.15rem;top:.6em;width:.3rem;height:.3rem;border-radius:50%;background:var(--ink)}
 
