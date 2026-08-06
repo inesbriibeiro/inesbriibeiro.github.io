@@ -123,7 +123,7 @@ still works with JavaScript switched off and Google can index it.
 - **Adding a case study** — copy `work/qalima/index.html` to a new folder, edit
   the content, then add a `<a class="folder" data-doc="new-slug">` in
   `index.html` and the slug to `TITLES` in `assets/js/site.js`.
-- **Swapping the résumé PDF** — replace `assets/docs/Ines-Ribeiro-Resume.pdf`
+- **Swapping the résumé PDF** — replace `assets/docs/Ines-Ribeiro-CV.pdf`
   and update `resume/index.html` to match.
 
 ## Two things worth updating
