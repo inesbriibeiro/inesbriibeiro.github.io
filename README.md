@@ -6,41 +6,55 @@ nothing links out to Canva any more.
 
 ---
 
-## Put it online (GitHub Pages, free)
+## Put it online
 
-You need a GitHub account. Everything is already committed in this folder.
+The repo already exists at
+<https://github.com/inesbriibeiro/inesbriibeiro.github.io> and this folder is
+already pointed at it. Two steps remain.
 
-**1. Create an empty repo** at <https://github.com/new>
-   - Name it `portfolio`
-   - Public
-   - Do **not** tick "Add a README" — this folder already has one
+**1. Get a token** (once — it is then remembered in your macOS keychain)
 
-**2. Push it.** In Terminal, from this folder, replacing `YOUR-USERNAME`:
+<https://github.com/settings/tokens/new?scopes=repo&description=Portfolio%20push%20from%20my%20Mac>
+
+Confirm your password when GitHub asks, scroll down, click **Generate token**,
+and copy it. It looks like `ghp_...`. You only see it once.
+
+**2. Push.** In Terminal:
 
 ```bash
-git remote add origin https://github.com/YOUR-USERNAME/portfolio.git && git push -u origin main
+cd ~/Portfolio && git push -u origin main
 ```
 
-GitHub will ask for your username and a password — use a
-[personal access token](https://github.com/settings/tokens) as the password,
-not your account password.
+It asks for two things:
+- **Username:** `inesbriibeiro`
+- **Password:** paste the token (not your GitHub password — the terminal shows
+  nothing while you paste, that is normal)
 
-**3. Turn Pages on:** repo → **Settings** → **Pages** → under "Build and
-deployment" set Source to **Deploy from a branch**, branch `main`, folder
-`/ (root)` → **Save**.
+**3. Turn Pages on:** repo → **Settings** → **Pages** → Source: **Deploy from a
+branch**, branch `main`, folder `/ (root)` → **Save**.
 
-A minute later your portfolio is live at:
+A minute later the site is live at:
 
 ```
-https://YOUR-USERNAME.github.io/portfolio/
+https://inesbriibeiro.github.io
 ```
 
-That is the URL to put on your CV and LinkedIn.
+That is the URL for your CV and LinkedIn.
+
+### Updating it later
+
+```bash
+cd ~/Portfolio && git add -A && git commit -m "what changed" && git push
+```
+
+If you changed anything in `assets/css` or `assets/js`, run
+`python3 _build/stamp.py` first so returning visitors get the new version
+instead of a cached one.
 
 ### Later: your own domain
 
-Buy a domain, then repo → Settings → Pages → **Custom domain** → enter it and
-save. Add these DNS records at your registrar:
+Buy a domain, then repo → Settings → Pages → **Custom domain**. Add these DNS
+records at your registrar:
 
 | Type  | Name | Value |
 |-------|------|-------|
@@ -48,9 +62,11 @@ save. Add these DNS records at your registrar:
 | A     | @    | 185.199.109.153 |
 | A     | @    | 185.199.110.153 |
 | A     | @    | 185.199.111.153 |
-| CNAME | www  | YOUR-USERNAME.github.io |
+| CNAME | www  | inesbriibeiro.github.io |
 
-Nothing in the code needs to change — every path is relative.
+Nothing in the code changes — every path is relative. A subdomain such as
+`portfolio.your-domain.com` works too: one CNAME pointing at
+`inesbriibeiro.github.io`.
 
 ---
 
