@@ -71,7 +71,7 @@ DECKS = {
     ),
     "qalima": dict(
         theme="qalima",
-        n=15,
+        n=16,
         doc_title="Qalima — Building a brand and a customer base from zero · Inês Ribeiro",
         meta_desc="How I launched Qalima, an online European Portuguese school, solo and with no budget: brand from scratch, a creator partnership instead of paid reach, an AI-run content workflow, and the first paying students.",
         og_title="Qalima — Building a brand from zero · Inês Ribeiro",
@@ -85,19 +85,15 @@ DECKS = {
         pdf="Qalima-Case-Study.pdf",
         prev=("claus-porto", "Claus Porto"),
         next=None,
-        video_after={11: ("../../assets/video/qalima-slide-11.mp4",
-                          "../../assets/img/work/qalima/slide-11.webp",
-                          "The bowling-alley film from that slide, playing in full.")},
-        # The reel wall. Canva holds this page as three embedded films; here the
-        # exported page is the backdrop and each film sits back in its own frame,
-        # so the tiles land on the printed grid exactly where she placed them.
-        reels_after={11: dict(
+        # The reel wall. Canva holds this page as three films playing inside phone
+        # frames; here the exported page is the backdrop and each film is dropped
+        # back into its own screen, measured off what actually moves in the 4K
+        # render, so they sit exactly where she placed them.
+        reels_at={12: dict(
             caption="Reel content created for Qalima.",
-            alt="Three reels made for Qalima, laid out on grid paper",
-            bg="../../assets/img/work/qalima/slide-reels.webp",
             films=[
-                ("qalima-reel-1", "Reel made for Qalima — the course, week by week."),
-                ("qalima-reel-2", "Reel made for Qalima — an Arabic-to-Portuguese pronunciation hack."),
+                ("qalima-reel-1", "Reel made for Qalima — why she started it, told as an arrival story."),
+                ("qalima-reel-2", "Reel made for Qalima — how European Portuguese is actually spoken."),
                 ("qalima-reel-3", "Reel made for Qalima — a football clip turned into a Portuguese lesson."),
             ],
         )},
@@ -111,8 +107,9 @@ DECKS = {
             "The move: a partnership, not a payment",
             "One person, operating like a team",
             "The AI workflow",
-            "The content — first three posts",
-            "The content — three more posts, including video",
+            "The content — three posts as they run on Instagram",
+            "The content — three more posts",
+            "The reels, playing in their frames",
             "Results",
             "What this proves",
             "Where it goes next",
@@ -200,8 +197,8 @@ PAGE = """<!doctype html>
 def build(slug, d):
     n = d["n"]
     video_after = d.get("video_after", {})
-    reels_after = d.get("reels_after", {})
-    captioned = bool(reels_after)
+    reels_at = d.get("reels_at", {})
+    captioned = bool(reels_at)
     slides = []
     pos = 0
     for i in range(1, n + 1):
@@ -210,6 +207,26 @@ def build(slug, d):
         pos += 1
         cur = " is-current" if pos == 1 else ""
         loading = "" if pos == 1 else ' loading="lazy"'
+        if i in reels_at:
+            r = reels_at[i]
+            films = ""
+            for k, (name, valt) in enumerate(r["films"], 1):
+                films += (
+                    f'            <video class="reels__v reels__v--{k}" data-reel\n'
+                    f'                   src="../../assets/video/{name}.mp4"\n'
+                    f'                   poster="../../assets/img/work/{slug}/reel-{k}-poster.webp"\n'
+                    f'                   controls playsinline preload="none"\n'
+                    f'                   aria-label="{html.escape(valt)}"></video>\n'
+                )
+            slides.append(
+                f'          <li class="deck__slide{cur} deck__slide--reels" data-i="{pos}"\n'
+                f'              data-caption="{html.escape(r["caption"])}">\n'
+                f'            <img class="reels__bg" src="../../assets/img/work/{slug}/slide-{num}.webp"\n'
+                f'                 width="1600" height="900" alt="Slide {pos} — {alt}"{loading}>\n'
+                f'{films}'
+                f'          </li>\n'
+            )
+            continue
         slides.append(
             f'          <li class="deck__slide{cur}" data-i="{pos}">\n'
             f'            <img src="../../assets/img/work/{slug}/slide-{num}.webp" width="1600" height="900"\n'
@@ -224,26 +241,6 @@ def build(slug, d):
                 f'            <video src="{src}" poster="{poster}"\n'
                 f'                   controls playsinline preload="none" width="1600" height="900"\n'
                 f'                   aria-label="{html.escape(valt)}"></video>\n'
-                f'          </li>\n'
-            )
-        if i in reels_after:
-            r = reels_after[i]
-            pos += 1
-            films = ""
-            for k, (name, valt) in enumerate(r["films"], 1):
-                films += (
-                    f'            <video class="reels__v reels__v--{k}" data-reel\n'
-                    f'                   src="../../assets/video/{name}.mp4"\n'
-                    f'                   poster="../../assets/img/work/{slug}/reel-{k}-poster.webp"\n'
-                    f'                   controls playsinline preload="none"\n'
-                    f'                   aria-label="{html.escape(valt)}"></video>\n'
-                )
-            slides.append(
-                f'          <li class="deck__slide deck__slide--reels" data-i="{pos}"\n'
-                f'              data-caption="{html.escape(r["caption"])}">\n'
-                f'            <img class="reels__bg" src="{r["bg"]}" width="1600" height="900"\n'
-                f'                 alt="Slide {pos} — {html.escape(r["alt"])}" loading="lazy">\n'
-                f'{films}'
                 f'          </li>\n'
             )
     n = pos

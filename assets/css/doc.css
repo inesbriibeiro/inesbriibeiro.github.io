@@ -224,22 +224,32 @@
 .deck__slide video{cursor:default}
 
 /* ---------- the reel wall ----------
-   One slide, three vertical films. The exported page is the backdrop and each
-   film is dropped back into its own frame, so the tiles sit on the printed
-   grid exactly where they sit in the deck. Percentages are measured off the
-   1920x1080 export, and the stage is locked to 16/9, so they always line up.
+   One slide, three vertical films playing inside phone frames. The exported
+   page is the backdrop and each film is dropped back into its own screen, so
+   they sit exactly where they sit in the deck. The screen rectangles were
+   found by asking which pixels move across the page's own video export, and
+   the stage is locked to 16/9, so they always line up.
    Each placement rule carries two classes on purpose: it has to outrank the
    `.deck__slide video` sizing above, which would otherwise stretch every film
    across the whole slide. */
 .deck__slide--reels .reels__bg{position:absolute;inset:0}
-.deck__slide--reels video{
+/* the screens are identical in size and only differ in where they sit, so the
+   films and their play badges share one geometry and take a left offset each */
+.deck__slide--reels video,
+.deck__slide--reels .reels__play{
   position:absolute;
+  top:4.907%; width:24.896%; height:90.741%;
+}
+.deck__slide--reels video{
   object-fit:cover;                       /* match the crop in her layout */
   background:#0d0d0d;
+  /* the mockup's screen is a rounded rectangle; without this the film's square
+     corners would sit over the bezel */
+  border-radius:clamp(2px,2%,10px);
 }
-.deck__slide--reels .reels__v--1{left:9.010%; top:18.796%; width:22.604%; height:66.481%}
-.deck__slide--reels .reels__v--2{left:35.885%;top:18.796%; width:29.844%; height:66.481%}
-.deck__slide--reels .reels__v--3{left:70.000%;top:18.796%; width:21.146%; height:66.481%}
+.deck__slide--reels .reels__v--1{left:7.135%}
+.deck__slide--reels .reels__v--2{left:37.865%}
+.deck__slide--reels .reels__v--3{left:68.542%}
 
 /* A round play badge over each film, the way the page reads in the deck.
    Scripted in, so the plain page still ships a video with native controls.
