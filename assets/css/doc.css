@@ -260,6 +260,9 @@
   background:transparent;border:0;padding:0;
   cursor:pointer;
 }
+/* an explicit `display` outranks the browser's own [hidden] rule, so the badge
+   has to be told to go — without this it stays sitting over a running film */
+.deck__slide--reels .reels__play[hidden]{display:none}
 .reels__play::before{
   content:"";
   width:clamp(1.9rem,4.4vw,3.1rem);aspect-ratio:1;border-radius:50%;

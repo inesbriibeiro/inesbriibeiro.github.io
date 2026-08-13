@@ -337,16 +337,19 @@
 
       /* The reel wall: three films on one slide.
          Three across means each tile is narrow, and a browser's control bar
-         would sit across the bottom third of every one of them. So the bar is
-         taken off until the film is actually running and a round play badge —
-         the way the page reads in her deck — stands in for it. The markup
-         still carries `controls`, so with scripting off it degrades to a
-         plain, working video. */
+         would sit across the bottom of every one of them — right where these
+         reels carry their subtitles. So the bar is kept off while the film
+         runs and only appears while the pointer is actually on that tile;
+         move away and the picture is clean again. A round play badge — the
+         way the page reads in her deck — stands in the rest of the time. The
+         markup still carries `controls`, so with scripting off it degrades to
+         a plain, working video. */
       var reels = $$('[data-reel]', deck);
       if (reels.length) {
         var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         reels.forEach(function (v) {
           v.controls = false;
+          var started = false, over = false;
 
           var badge = document.createElement('button');
           badge.type = 'button';
@@ -354,11 +357,26 @@
           badge.setAttribute('aria-label', 'Play — ' + (v.getAttribute('aria-label') || 'reel'));
           v.parentNode.insertBefore(badge, v.nextSibling);
 
+          /* One place decides what is showing.
+             The bar is only ever on for a film that has started, on a real
+             pointer, while that pointer is on the tile. The badge covers the
+             whole tile, so it has to stand down whenever the bar is up or it
+             would swallow the clicks meant for the scrubber. */
+          function sync() {
+            v.controls = !coarse && started && over;
+            badge.hidden = !(!started || (v.paused && !v.controls));
+          }
+          ['mouseenter', 'mouseleave'].forEach(function (ev) {
+            [v, badge].forEach(function (el) {
+              el.addEventListener(ev, function () { over = (ev === 'mouseenter'); sync(); });
+            });
+          });
+
           function start() {
-            v.controls = true;
-            badge.hidden = true;
+            started = true;
             var p = v.play();
-            if (p && p.catch) p.catch(function () { badge.hidden = false; v.controls = false; });
+            sync();
+            if (p && p.catch) p.catch(function () { started = false; sync(); });
             // on a phone the tile is thumbnail-sized, so send it full screen
             if (!coarse) return;
             var big = function () {
@@ -370,13 +388,24 @@
           }
           badge.addEventListener('click', function (e) { e.stopPropagation(); start(); });
 
+          // with no bar showing, the picture itself is the play/pause control
+          v.addEventListener('click', function (e) {
+            if (v.controls) return;              // the browser's own bar has it
+            e.stopPropagation();
+            if (v.paused) start(); else v.pause();
+          });
+
           // one voice at a time
           v.addEventListener('play', function () {
+            started = true;
             reels.forEach(function (o) { if (o !== v && !o.paused) o.pause(); });
+            sync();
           });
+          // paused mid-way: the badge comes back, so there is always a way in
+          v.addEventListener('pause', function () { sync(); });
           // back to a clean tile once it has run its course
           v.addEventListener('ended', function () {
-            v.controls = false; badge.hidden = false; v.load();
+            started = false; over = false; sync(); v.load();
           });
         });
       }
